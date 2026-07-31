@@ -165,3 +165,16 @@ secrets/
 *.sql.gz
 *.dump
 mysql-data/
+
+# 애플리케이션 실행 로그 (backend_logs.txt 등은 커밋 금지)
+*_logs.txt
+*.log
+logs/
+
+# 일회성 코드 수정 스크립트 (fixer.js, fix_*.py 등)
+fixer.js
+fix_*.py
+
+# macOS 파인더 메타데이터
+.DS_Store
+**/.DS_Store
