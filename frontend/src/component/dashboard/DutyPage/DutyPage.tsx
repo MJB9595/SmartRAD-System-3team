@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useAuthStore } from "@/store/authStore";
+import { getCurrentEmployeeId } from "@/utils/currentUser";
 import styles from "./DutyPage.module.scss";
 
 type Shift = "D" | "E" | "N" | "OFF" | "AL" | "";
@@ -179,7 +180,11 @@ export default function DutyPage() {
   // 스케줄 생성
   const handleCreateSchedule = async () => {
     const token = localStorage.getItem("accessToken") || "";
-    const requesterId = localStorage.getItem("employeeId") || "1";
+    const requesterId = getCurrentEmployeeId();
+    if (requesterId === null) {
+      alert("로그인 정보를 확인할 수 없습니다. 다시 로그인해주세요.");
+      return;
+    }
     
     try {
       setIsLoading(true);
@@ -193,7 +198,7 @@ export default function DutyPage() {
           departmentId,
           scheduleYear: currentYear,
           scheduleMonth: currentMonth,
-          requesterId: parseInt(requesterId, 10)
+          requesterId
         })
       });
       
@@ -216,7 +221,11 @@ export default function DutyPage() {
   const handleAutoGenerate = async () => {
     if (!schedule) return;
     const token = localStorage.getItem("accessToken") || "";
-    const requesterId = localStorage.getItem("employeeId") || "1";
+    const requesterId = getCurrentEmployeeId();
+    if (requesterId === null) {
+      alert("로그인 정보를 확인할 수 없습니다. 다시 로그인해주세요.");
+      return;
+    }
     
     try {
       setIsLoading(true);
@@ -227,7 +236,7 @@ export default function DutyPage() {
           "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify({
-          requesterId: parseInt(requesterId, 10),
+          requesterId,
           requireSenior: true,
           maxNightPerMonth: 7
         })
@@ -252,7 +261,11 @@ export default function DutyPage() {
   const handleSaveDraft = async () => {
     if (!schedule) return;
     const token = localStorage.getItem("accessToken") || "";
-    const requesterId = localStorage.getItem("employeeId") || "1";
+    const requesterId = getCurrentEmployeeId();
+    if (requesterId === null) {
+      alert("로그인 정보를 확인할 수 없습니다. 다시 로그인해주세요.");
+      return;
+    }
     
     const entriesToSave: any[] = [];
     Object.keys(draftShifts).forEach(empIdStr => {
@@ -306,7 +319,11 @@ export default function DutyPage() {
       return;
     }
     const token = localStorage.getItem("accessToken") || "";
-    const requesterId = localStorage.getItem("employeeId") || "1";
+    const requesterId = getCurrentEmployeeId();
+    if (requesterId === null) {
+      alert("로그인 정보를 확인할 수 없습니다. 다시 로그인해주세요.");
+      return;
+    }
     
     try {
       setIsLoading(true);

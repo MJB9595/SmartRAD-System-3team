@@ -27,6 +27,9 @@ public interface LeaveApplicationRepository extends JpaRepository<LeaveApplicati
 
     long countByStatus(String status);
 
+    // 결재 대기함용: 특정 상태의 신청 건만 조회 (전체 로딩 후 필터링 금지)
+    List<LeaveApplication> findByStatus(String status);
+
     @Query("SELECT COUNT(l) FROM LeaveApplication l WHERE l.status = :status AND (:startDate IS NULL OR l.startDate >= :startDate) AND (:endDate IS NULL OR l.startDate <= :endDate)")
     long countByStatusAndDateRange(@Param("status") String status, @Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
 

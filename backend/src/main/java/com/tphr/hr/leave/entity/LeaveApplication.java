@@ -14,6 +14,12 @@ import java.time.LocalDate;
 @Builder
 public class LeaveApplication extends BaseEntity {
 
+    // 상태 문자열은 DB(V16 마이그레이션 DEFAULT)와 프론트 타입(types/leave.ts)에 그대로 노출되므로
+    // 문자열을 흩뿌리지 말고 여기 상수를 참조한다.
+    public static final String STATUS_PENDING = "승인대기";
+    public static final String STATUS_APPROVED = "승인완료";
+    public static final String STATUS_REJECTED = "반려";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -42,7 +48,7 @@ public class LeaveApplication extends BaseEntity {
 
     @Column(nullable = false, length = 20)
     @Builder.Default
-    private String status = "승인대기"; // '승인대기', '승인완료', '반려'
+    private String status = STATUS_PENDING; // '승인대기', '승인완료', '반려'
 
     @Column(length = 255)
     private String note;
