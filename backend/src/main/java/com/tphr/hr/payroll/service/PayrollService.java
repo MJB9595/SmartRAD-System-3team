@@ -42,10 +42,6 @@ public class PayrollService {
     private final DeductionItemRepository deductionItemRepository;
     private final AttendanceService attendanceService;
 
-    // 가상의 공제율 (실무에서는 DB 관리)
-    private static final BigDecimal NATIONAL_PENSION_RATE = new BigDecimal("0.045"); // 국민연금 4.5%
-    private static final BigDecimal HEALTH_INSURANCE_RATE = new BigDecimal("0.03545"); // 건강보험 3.545%
-
     /**
      * 특정 연/월의 전 직원 급여를 자동 계산하여 저장합니다.
      */
