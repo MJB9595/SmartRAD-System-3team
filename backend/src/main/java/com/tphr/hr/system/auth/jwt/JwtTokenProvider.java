@@ -1,5 +1,6 @@
 package com.tphr.hr.system.auth.jwt;
 
+import com.tphr.hr.system.auth.security.RoleMapper;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import lombok.extern.slf4j.Slf4j;
@@ -12,6 +13,7 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
+import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Arrays;
 import java.util.Collection;
@@ -30,9 +32,19 @@ public class JwtTokenProvider {
 
     private Key key;
 
+    /** HS256 서명에 필요한 최소 키 길이(bit 256 = byte 32) */
+    private static final int MIN_SECRET_BYTES = 32;
+
     @PostConstruct
     public void init() {
-        this.key = Keys.hmacShaKeyFor(secretKey.getBytes());
+        byte[] keyBytes = secretKey.getBytes(StandardCharsets.UTF_8);
+        if (keyBytes.length < MIN_SECRET_BYTES) {
+            throw new IllegalStateException(
+                    "jwt.secret 이 너무 짧습니다. HS256 은 최소 " + MIN_SECRET_BYTES
+                            + "바이트가 필요합니다. (현재 " + keyBytes.length + "바이트) "
+                            + "JWT_SECRET 환경변수를 설정하세요.");
+        }
+        this.key = Keys.hmacShaKeyFor(keyBytes);
     }
 
     // 토큰 생성
@@ -60,15 +72,12 @@ public class JwtTokenProvider {
                 .parseClaimsJws(token)
                 .getBody();
 
+        Object authClaim = claims.get("auth");
         Collection<? extends GrantedAuthority> authorities =
-                Arrays.stream(claims.get("auth").toString().split(","))
+                Arrays.stream((authClaim != null ? authClaim.toString() : "").split(","))
                         .filter(auth -> !auth.isBlank())
-                        .map(auth -> {
-                            if ("최고관리자".equals(auth)) return "ROLE_ADMIN";
-                            if ("인사관리자".equals(auth)) return "ROLE_HR";
-                            if ("부서장".equals(auth)) return "ROLE_MANAGER";
-                            return auth;
-                        })
+                        .map(RoleMapper::fromClaim)
+                        .distinct()
                         .map(SimpleGrantedAuthority::new)
                         .collect(Collectors.toList());
 
