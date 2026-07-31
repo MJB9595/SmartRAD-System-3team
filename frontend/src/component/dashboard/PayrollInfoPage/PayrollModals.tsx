@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import styles from "./PayrollModals.module.scss";
+import { getAuthHeaders } from "@/services/authHeaders";
+import { PAYROLL_SETTINGS_API } from "./payrollSettingsApi";
 
 // SVG Icons
 const EditIcon = () => (
@@ -106,9 +108,9 @@ export function BaseSalaryEditModal({ isOpen, onClose, item, onSuccess }: { isOp
     if (!item?.id) return;
     setLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/payroll-settings/base-salaries/${item.id}`, {
+      const res = await fetch(`${PAYROLL_SETTINGS_API}/base-salaries/${item.id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify({
           ...item,
           minAmount: formData.minAmount ? parseInt(formData.minAmount) : null,
@@ -265,9 +267,9 @@ export function DeductionAddModal({ isOpen, onClose, onSuccess }: { isOpen: bool
   const handleSave = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/payroll-settings/deductions`, {
+      const res = await fetch(`${PAYROLL_SETTINGS_API}/deductions`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify(formData)
       });
       if (res.ok) {
@@ -372,9 +374,9 @@ export function DeductionEditModal({ isOpen, onClose, item, onSuccess }: { isOpe
     if (!item?.id) return;
     setLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/payroll-settings/deductions/${item.id}`, {
+      const res = await fetch(`${PAYROLL_SETTINGS_API}/deductions/${item.id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify(formData)
       });
       if (res.ok) {
@@ -390,8 +392,9 @@ export function DeductionEditModal({ isOpen, onClose, item, onSuccess }: { isOpe
     if (!window.confirm("정말 삭제하시겠습니까?")) return;
     setLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/payroll-settings/deductions/${item.id}`, {
+      const res = await fetch(`${PAYROLL_SETTINGS_API}/deductions/${item.id}`, {
         method: "DELETE",
+        headers: getAuthHeaders(),
       });
       if (res.ok) {
         if (onSuccess) onSuccess();
@@ -491,9 +494,9 @@ export function AllowanceAddModal({ isOpen, onClose, onSuccess }: { isOpen: bool
   const handleSave = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/payroll-settings/allowances`, {
+      const res = await fetch(`${PAYROLL_SETTINGS_API}/allowances`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify(formData)
       });
       if (res.ok) {
@@ -618,9 +621,9 @@ export function AllowanceEditModal({ isOpen, onClose, item, onSuccess }: { isOpe
     if (!item?.id) return;
     setLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/payroll-settings/allowances/${item.id}`, {
+      const res = await fetch(`${PAYROLL_SETTINGS_API}/allowances/${item.id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify(formData)
       });
       if (res.ok) {
@@ -636,8 +639,9 @@ export function AllowanceEditModal({ isOpen, onClose, item, onSuccess }: { isOpe
     if (!window.confirm("정말 삭제하시겠습니까?")) return;
     setLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/payroll-settings/allowances/${item.id}`, {
+      const res = await fetch(`${PAYROLL_SETTINGS_API}/allowances/${item.id}`, {
         method: "DELETE",
+        headers: getAuthHeaders(),
       });
       if (res.ok) {
         if (onSuccess) onSuccess();

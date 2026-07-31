@@ -106,7 +106,15 @@ public class LeaveController {
     @GetMapping("/attachments/{fileName:.+}")
     public ResponseEntity<Resource> downloadAttachment(@PathVariable String fileName) {
         try {
-            Path file = Paths.get("uploads/leave/").resolve(fileName).normalize();
+            Path baseDir = Paths.get("uploads/leave").toAbsolutePath().normalize();
+            Path file = baseDir.resolve(fileName).normalize();
+
+            // 정규화 후에도 업로드 디렉터리 안에 있는지 확인한다.
+            // 이 검사가 없으면 "../../application.yaml" 같은 입력으로 서버 파일을 읽어갈 수 있다.
+            if (!file.startsWith(baseDir)) {
+                return ResponseEntity.badRequest().build();
+            }
+
             Resource resource = new UrlResource(file.toUri());
 
             if (resource.exists() && resource.isReadable()) {

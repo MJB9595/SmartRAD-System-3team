@@ -5,8 +5,15 @@ spring:
     active: local
 
 jwt:
-  secret: a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6A1B2C3D4E5F6
-  expiration: 86400000 # 24 hours in ms
+  # 운영 환경에서는 반드시 JWT_SECRET 환경변수로 주입할 것 (32바이트 이상).
+  # 아래 값은 로컬 개발 편의를 위한 기본값이며 git 에 노출되어 있으므로 운영에 쓰면 안 된다.
+  secret: ${JWT_SECRET:local-dev-only-insecure-secret-change-me-32bytes+}
+  expiration: ${JWT_EXPIRATION:86400000} # 24 hours in ms
+
+# CORS 허용 오리진 (쉼표 구분). 운영에서는 실제 프론트 도메인으로 좁힐 것.
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
 ---
 spring:
   config:
@@ -33,15 +40,17 @@ spring:
   config:
     activate:
       on-profile: docker
+  # docker-compose 가 SPRING_DATASOURCE_* 환경변수로 주입한다.
+  # 여기 기본값은 compose 의 서비스명(mysql)/DB명과 맞춰 둔다.
   datasource:
-    url: jdbc:mysql://db:3306/hr_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-    username: root
-    password: rootpassword
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://mysql:3306/hp_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul}
+    username: ${SPRING_DATASOURCE_USERNAME:hp_db_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    show-sql: false
   flyway:
     enabled: true
     baseline-on-migrate: true

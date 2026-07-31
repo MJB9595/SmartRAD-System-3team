@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
         destination: `${backendUrl}/common-codes`,
       },
       {
+        source: "/payroll-settings/:path*",
+        destination: `${backendUrl}/payroll-settings/:path*`,
+      },
+      {
         source: "/api-system/:path*",
         destination: `${backendUrl}/:path*`,
       },

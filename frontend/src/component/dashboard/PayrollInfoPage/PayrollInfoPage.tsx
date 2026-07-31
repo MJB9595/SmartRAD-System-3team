@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import styles from "./PayrollInfoPage.module.scss";
 import { DeductionAddModal, DeductionEditModal, BaseSalaryEditModal, AllowanceAddModal, AllowanceEditModal } from "./PayrollModals";
+import { getAuthHeaders, handleUnauthorized } from "@/services/authHeaders";
+import { PAYROLL_SETTINGS_API } from "./payrollSettingsApi";
 
 
 // SVG Icons (Inline for immediate styling)
@@ -53,16 +55,17 @@ export default function PayrollInfoPage() {
 
   const fetchData = async () => {
     try {
-      const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
-      const headers = { "Content-Type": "application/json" };
-      
+      const headers = getAuthHeaders();
+
       const [sumRes, bsRes, alRes, dedRes, mwRes] = await Promise.all([
-        fetch(`${backendUrl}/payroll-settings/summary`, { headers }),
-        fetch(`${backendUrl}/payroll-settings/base-salaries`, { headers }),
-        fetch(`${backendUrl}/payroll-settings/allowances`, { headers }),
-        fetch(`${backendUrl}/payroll-settings/deductions`, { headers }),
-        fetch(`${backendUrl}/payroll-settings/minimum-wage`, { headers }),
+        fetch(`${PAYROLL_SETTINGS_API}/summary`, { headers }),
+        fetch(`${PAYROLL_SETTINGS_API}/base-salaries`, { headers }),
+        fetch(`${PAYROLL_SETTINGS_API}/allowances`, { headers }),
+        fetch(`${PAYROLL_SETTINGS_API}/deductions`, { headers }),
+        fetch(`${PAYROLL_SETTINGS_API}/minimum-wage`, { headers }),
       ]);
+
+      if (handleUnauthorized(sumRes)) return;
 
       if (sumRes.ok) setSummary(await sumRes.json());
       if (bsRes.ok) setBaseSalaries(await bsRes.json());
@@ -88,12 +91,12 @@ export default function PayrollInfoPage() {
 
   const handleToggleAllowance = async (id: number, currentActive: boolean) => {
     try {
-      const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
-      const res = await fetch(`${backendUrl}/payroll-settings/allowances/${id}/toggle-active`, {
+      const res = await fetch(`${PAYROLL_SETTINGS_API}/allowances/${id}/toggle-active`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ isActive: !currentActive })
       });
+      if (handleUnauthorized(res)) return;
       if (res.ok) {
         fetchData();
       }
@@ -104,12 +107,12 @@ export default function PayrollInfoPage() {
 
   const handleToggleDeduction = async (id: number, currentActive: boolean) => {
     try {
-      const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
-      const res = await fetch(`${backendUrl}/payroll-settings/deductions/${id}/toggle-active`, {
+      const res = await fetch(`${PAYROLL_SETTINGS_API}/deductions/${id}/toggle-active`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ isActive: !currentActive })
       });
+      if (handleUnauthorized(res)) return;
       if (res.ok) {
         fetchData();
       }
